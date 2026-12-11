@@ -66,7 +66,11 @@ function loadFont(font) {
   document.head.appendChild(link);
 }
 
-export function applyTheme(theme) {
+// academyId: whose logo it is. Left out (the Settings preview): the same as last time.
+let logoAcademy = null;
+
+export function applyTheme(theme, academyId = logoAcademy) {
+  logoAcademy = academyId;
   const root = document.documentElement.style;
   root.setProperty('--accent', theme.accentColor);
   root.setProperty('--nav-bg', theme.sidebarColor);
@@ -77,18 +81,19 @@ export function applyTheme(theme) {
   root.setProperty('--radius-sm', radiusSm);
   loadFont(font);
   document.title = theme.schoolName;
-  setFavicon(theme.logo);
+  setFavicon(theme.logoSrc ?? (theme.logo ? logoUrl(theme.logo, academyId) : DEFAULT_FAVICON));
 }
 
 // The browser tab icon: the uploaded logo, or the built-in check mark.
-function setFavicon(logo) {
+function setFavicon(href) {
   let link = document.querySelector("link[rel='icon']");
   if (!link) {
     link = document.createElement('link');
     link.rel = 'icon';
     document.head.appendChild(link);
   }
-  link.href = logo ? logoUrl(logo) : DEFAULT_FAVICON;
+  link.removeAttribute('type'); // index.html's icon is an SVG; a school's may not be
+  link.href = href;
 }
 
 const DEFAULT_FAVICON =
@@ -113,6 +118,22 @@ export const DEFAULT_SETTINGS = {
     showSchoolName: true,
   },
   adminPermissions: { students: true, classes: true, subjects: true, teachers: false, exams: false, parents: true },
+};
+
+// EducationHub's own look, the same as the mobile app's: before login, and for
+// the platform owner. logoSrc is a file of the website (frontend/public).
+export const PLATFORM_SETTINGS = {
+  ...DEFAULT_SETTINGS,
+  academyId: null,
+  theme: {
+    ...DEFAULT_SETTINGS.theme,
+    schoolName: 'EducationHub',
+    accentColor: '#1d5fd1',
+    sidebarColor: '#10367f',
+    logoSrc: './educationhub.svg',
+    logoSize: 'medium',
+    logoBackground: 'none',
+  },
 };
 
 // The current settings, for any screen that needs the school name or permissions.

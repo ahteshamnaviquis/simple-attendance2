@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { applyForLeave, getLeaves, reviewLeave, withdrawLeave } from '../api';
 import { childLabel, formatDateTime, todayString } from '../utils';
 import Icon from './Icon.jsx';
+import { useLiveUpdate } from '../live';
 
 const STATUS_LABEL = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
 
@@ -147,6 +148,7 @@ export default function Leaves({ user, childList = [], onChange }) {
   }
 
   useEffect(load, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLiveUpdate('leaves', load); // an application or decision made elsewhere (live.js)
 
   function changed(text) {
     setMessage(text);

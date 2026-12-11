@@ -1,6 +1,6 @@
 // All calls to the backend. VITE_API_URL (frontend/.env) is the backend address.
 
-import { getSavedUser, clearUser, getSavedAcademy } from './session';
+import { getSavedUser, clearUser } from './session';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -14,8 +14,6 @@ async function request(method, path, body) {
       'Content-Type': isFile ? body.type : 'application/json',
       // Tells the backend who is logged in. Prototype only - not secure.
       ...(user && { 'X-User-Id': user.id }),
-      // Before login: which academy's look to show (see session.js).
-      ...(!user && getSavedAcademy() && { 'X-Academy-Id': getSavedAcademy() }),
     },
     body: isFile ? body : body && JSON.stringify(body),
   });
@@ -149,6 +147,9 @@ export const withdrawLeave = (id) => request('DELETE', `/api/leaves/${id}`);
 
 export const getFeedback = (filters = {}) => request('GET', `/api/feedback${query(filters)}`); // { kind, status }
 export const getOpenFeedbackCount = () => request('GET', '/api/feedback/open-count');
+// Parents and teachers: { count } of replies to their own items they haven't seen yet.
+export const getNewFeedbackReplyCount = () => request('GET', '/api/feedback/new-replies');
+export const markFeedbackSeen = () => request('POST', '/api/feedback/seen');
 export const sendFeedback = (item) => request('POST', '/api/feedback', item);
 export const replyToFeedback = (id, reply, status) => request('POST', `/api/feedback/${id}/reply`, { reply, status });
 export const deleteFeedback = (id) => request('DELETE', `/api/feedback/${id}`);

@@ -18,3 +18,6 @@ backend/data/logo
 backend/sql/import.sql
 backend/sql/import-data/
 backend/scripts/data/
+
+# Hold the Google Play reviewer passwords
+backend/sql/review-*.sql

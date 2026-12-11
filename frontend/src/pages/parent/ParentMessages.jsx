@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getMessageContacts, getMyMessages, sendMyMessage } from '../../api';
 import { Avatar, ChatHeader, ChatShell, ContactItem, Conversation } from '../../components/Chat.jsx';
 import { childLabel, childWord } from '../../utils';
+import { useLiveUpdate } from '../../live';
 
 const REFRESH_MS = 10000;
 
@@ -58,12 +59,17 @@ export default function ParentMessages({ childList = [], onRead }) {
 
   useEffect(() => {
     loadContacts();
-    const timer = setInterval(() => {
-      if (selectedRef.current) loadThread(selectedRef.current).catch(() => {});
-      else loadContacts();
-    }, REFRESH_MS);
+    const timer = setInterval(refreshOpen, REFRESH_MS);
     return () => clearInterval(timer);
   }, []);
+
+  // A new message (live.js): at once, not at the next check.
+  useLiveUpdate('messages', refreshOpen);
+
+  function refreshOpen() {
+    if (selectedRef.current) loadThread(selectedRef.current).catch(() => {});
+    else loadContacts();
+  }
 
   useEffect(() => {
     setThread(null);

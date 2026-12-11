@@ -2,8 +2,8 @@
 
 A small **local prototype**: React frontend + Node.js/Express backend, with data stored in MySQL.
 
-> ⚠️ **Local demo only.** Passwords are stored in plain text, and "who is logged in" is just
-> an id the browser sends in a header (`X-User-Id`), which anyone could fake. The roles
+> ⚠️ **Not real security yet.** Passwords are stored hashed (see "Passwords" below), but
+> "who is logged in" is just an id the browser sends in a header (`X-User-Id`), which anyone could fake. The roles
 > keep honest users on the right screens. They are not real security. Do not put this on
 > the internet or a shared network, and do not use real passwords.
 
@@ -35,9 +35,8 @@ A small **local prototype**: React frontend + Node.js/Express backend, with data
   `dat.sara`; passwords stay the same), so the first academy's people log in with the
   prefix from then on. A username that would clash with an existing one is left as it
   is and reported in the server log.
-- Before login, the login page shows the look of the academy last logged in to on that
-  browser. *Manage* on an academy shows a link (`?academy=<id>`) that opens the login
-  page with that academy's look.
+- The login page always shows EducationHub's own name, logo and colors. After login, the
+  website takes the look (logo, colors, name) of that user's academy.
 - The owner account (`owner` / `owner123`) is added when the server starts and there
   is none; set `OWNER_USERNAME`, `OWNER_PASSWORD` and `OWNER_NAME` in `backend/.env` to
   choose others. It is never offered as a demo quick login.
@@ -157,7 +156,9 @@ A small **local prototype**: React frontend + Node.js/Express backend, with data
 - Complaints & suggestions: parents (optionally about one child) and teachers write to
   the school office. Every admin and the super admin read them, reply, and mark them
   resolved or open again; open ones are counted next to the menu item. The writer sees
-  the reply, and can remove theirs while it has no reply.
+  the reply, and can remove theirs while it has no reply. Replies they haven't seen yet
+  are counted next to their own menu item and tagged "New reply" until they open the page
+  (teachers now have this page in their menu too).
 - Gallery: photo albums for the whole school or one class. Admins and the super admin
   make albums for the school or any class, a teacher for a class they teach. Upload
   several photos at once (PNG, JPEG, WebP or GIF, up to 5 MB each), view them large
@@ -210,6 +211,54 @@ A small **local prototype**: React frontend + Node.js/Express backend, with data
 | Gallery: who manages | Admins and the super admin: every album. A teacher: the albums they made (for a class they teach). Removing an album removes its photos. At most 200 photos per album. |
 | Photos | Stored in the `files` table as `gallery-<photo id>`. The image address works without the login header (an `<img>` can't send it); photo ids are random, so it can't be guessed. Local prototype only. |
 
+## Live updates (website)
+
+The website keeps a WebSocket open to the backend (`/api/live`, in `backend/live.js` and
+`frontend/src/live.js`). When someone in the academy saves something, the other open
+websites hear about it at once: badges, the dashboard, attendance reports, leaves,
+complaints, exams, open chats and a parent's attendance and results reload by themselves.
+
+Some actions also show a short alert in the top-right corner, for the people they are for:
+
+| Action | Alert goes to |
+|--------|---------------|
+| A teacher submits or edits attendance | Admins and the super admin |
+| A parent applies for leave | Admins |
+| A leave is approved or rejected | That parent |
+| A complaint or suggestion is sent | Admins and the super admin |
+| The office replies to one | Whoever wrote it |
+| A teacher submits a subject's exam marks | The super admin |
+| An exam is published | Parents |
+| A staff member messages parents | Those parents |
+| A parent messages the school / a teacher | Admins and the super admin / that teacher |
+
+Nobody is alerted about their own action. Everyone else in the academy only hears which
+area changed, never what. With the browser's permission (a link on the first alert), the
+alert also shows as a system notification while the tab is in the background.
+
+The badges still check every 30 seconds, so everything works the same when no live
+connection can be made. The website reconnects by itself (after 2, 4, 8 ... up to 60
+seconds). On a host, WebSockets must be passed on to the Node app: if
+`wss://<backend>/api/live` can't connect there, the website just falls back to the checks.
+Like `X-User-Id`, the connection is not real security.
+
+## Passwords
+
+Passwords are stored hashed (`backend/passwords.js`, Node's built-in scrypt with its own
+random salt per password, stored as `scrypt$<salt>$<hash>`), never as typed. A hash can't be
+turned back into the password, so a forgotten password is set again by an admin (or the
+super admin, or the platform owner for super admins), as before.
+
+- Every save of a user goes through `store.js`, which hashes any password that isn't hashed
+  yet, so every form, script and seed stores hashes without doing anything itself.
+- Sign-in checks the typed password against the hash. A password still saved as typed (a row
+  added by hand in phpMyAdmin, such as `sql/review-*.sql`) still works once, and is saved
+  hashed at that sign-in.
+- **Converting an existing database:** the backend hashes every password still saved as
+  typed each time it starts. To do it by hand (or to see how many were changed), from
+  `backend`: `npm run hash-passwords` (uses `.env`) or `npm run local:hash-passwords`
+  (uses `local-db.env`). Running it again changes nothing. Everyone keeps their password.
+
 ## Folder structure
 
 ```
@@ -221,6 +270,8 @@ SimpleAttendence/
 │   ├── config.js          # Reads .env
 │   ├── server.js          # Express app: login, health, users, error handling
 │   ├── helpers.js         # HttpError, ids, dates, role and permission checks
+│   ├── live.js            # WebSocket live updates at /api/live (see "Live updates")
+│   ├── passwords.js       # Password hashing (scrypt) and checking (see "Passwords")
 │   ├── settings.js        # Theme and admin permissions: defaults and validation
 │   ├── store.js           # Reads/writes MySQL through one write queue (readData/updateData)
 │   ├── seedData.js        # Sample data for a brand-new database
@@ -241,6 +292,7 @@ SimpleAttendence/
 │   ├── scripts/
 │   │   ├── addDemoData.js # npm run demo-data: extra teachers, classes, students, 14 days of reports
 │   │   ├── addSchoolLifeDemo.js # npm run demo-school-life: demo diary, leaves, complaints, gallery
+│   │   ├── addReviewSchool.js # A separate school with test accounts for Google Play's reviewers
 │   │   └── jsonToSql.js   # npm run json-to-sql: JSON data files -> sql/data.sql
 │   ├── routes/
 │   │   ├── admins.js      # /api/admins (super admin only)
@@ -276,11 +328,15 @@ SimpleAttendence/
     ├── .env               # VITE_API_URL
     ├── vite.config.js
     ├── index.html
+    ├── public/            # Copied as they are into the build
+    │   ├── privacy.html       # EducationHub privacy policy (website and Android app)
+    │   └── educationhub.svg   # EducationHub logo, used by privacy.html
     └── src/
         ├── main.jsx
         ├── App.jsx        # Picks the screen: login, super admin, admin or teacher
         ├── api.js         # All backend calls live here
         ├── session.js     # Remembers the logged-in user (sessionStorage)
+        ├── live.js        # The live-updates WebSocket and its hooks (see "Live updates")
         ├── utils.js       # Date helpers
         ├── theme.js       # Applies the super admin's theme; fonts, presets, settings context
         ├── index.css      # All styles, including the print layout
@@ -410,7 +466,7 @@ While developing the backend, `npm run dev` restarts it automatically when you s
 **This branch's own local database.** Each branch keeps its data in its own MySQL
 database, named in `backend/local-db.env`: **`attendence_beforeSaas`** on this branch
 (`BeforeSaas`), `attendence_afterSaas` on `afterSaas`. Their data can't be mixed up
-(for example, `afterSaas` stores passwords hashed, which this branch can't read).
+(for example, the two branches may not store passwords the same way).
 From the `backend` folder:
 
 | Command | What it does |
@@ -500,21 +556,33 @@ report's absent students, an exam's subjects) are JSON columns. Copies such as a
 class and teacher name are kept on purpose, so history stays readable after renames and
 removals.
 
-## Mobile app (Android)
+## Mobile app (Android): EducationHub
+
+The app is named **EducationHub** (`com.zatechnologz.EducationHub`). The Play Store bundle,
+icons, screenshots and listing text are described in `mobile/store/README.md`, and its privacy
+policy is `frontend/public/privacy.html`. `npm run build` copies it into `frontend/dist`; the app and
+the Play Store listing link to it at https://educationhub.zatechnologz.com/privacy.html, so upload the
+website build before submitting the app.
 
 The `mobile` folder is a React Native app (Expo) with the day-to-day features of the web
 frontend: login, dashboards, submission tracker, attendance form, reports, students,
 classes and teachers, messages with parents (for teachers, admins and the super admin,
 with unread badges), and the parent portal (children, attendance, results and messages).
-Admin tabs follow the super admin's admin permissions. Every role's **More** tab has the
-diary (teachers and admins also write it), leaves (parents apply; the class teacher and
-admins decide), complaints & suggestions (the office replies) and the gallery (view only:
-albums and photos are added on the website). Subjects, the parents directory, admin
-accounts, settings and print are web-only.
+Admin tabs follow the super admin's admin permissions. The **More** tab has what each
+role needs: the diary (teachers), leaves (parents apply, admins decide), complaints &
+suggestions (parents write, the office replies) and the gallery (view only: albums and
+photos are added on the website). Subjects, the parents directory, admin accounts, profile
+photos, the platform owner's screens, settings and print are web-only.
 
-**`mobile/.env`**
+**`mobile/.env`** (local development)
 ```
-EXPO_PUBLIC_API_URL=https://simple-attendance2-production.up.railway.app
+EXPO_PUBLIC_API_URL=http://127.0.0.1:5050
+EXPO_PUBLIC_DEMO_LOGIN=true
+```
+**`mobile/.env.production`** (release builds)
+```
+EXPO_PUBLIC_API_URL=https://educationhubapi.zatechnologz.com
+EXPO_PUBLIC_DEMO_LOGIN=false
 ```
 The backend address is built into the app, so set it before building. Use an `https`
 address: Android blocks plain `http` by default, and a phone cannot reach `127.0.0.1`
@@ -529,32 +597,28 @@ npm run web
 The browser counts as a frontend, so add its address (shown by Expo) to the backend's
 `FRONTEND_URL`.
 
-**Build the APK** (needs JDK 17, Android SDK and `ANDROID_HOME` set up):
+**Build the APK** (needs JDK 17, Android SDK and `ANDROID_HOME` set up). Build from a copy at a
+short path: in a deep folder the C++ build fails on Windows with "Filename longer than 260
+characters" (a `subst` drive is not enough: the tools follow it back to the long path).
 ```powershell
-cd mobile
-npx expo prebuild --platform android
+$m = 'D:\path\to\mobile'
+robocopy $m C:\eh /MIR /XD "$m\android" "$m\.expo" "$m\signing" "$m\store" "$m\.claude" /XF *.apk *.aab *.log
+cd C:\eh
+$env:NODE_ENV = 'production'
+$env:EDUCATIONHUB_KEYSTORE_PROPERTIES = "$m\signing\keystore.properties"
+npx expo prebuild --platform android --clean --no-install
 cd android
 .\gradlew.bat assembleRelease
 ```
-The live backend address goes in `mobile/.env.production`, which release builds use
-instead of `.env` (build with `$env:NODE_ENV = 'production'`).
+`/MIR` makes `C:\eh` match the source, so keep nothing else in that folder. `NODE_ENV` makes the
+build use `.env.production`. `mobile/plugins/withPlayStoreRelease.js` signs it with the upload key
+and puts the C++ build in `C:\ehcx`; without the key, an APK is signed with the debug key and the
+Play Store bundle (`bundleRelease`, see `mobile/store/README.md`) is refused.
 
-On Windows the C++ build fails with "Filename longer than 260 characters" when the project
-is in a deep folder. Build from a copy at a short path instead (a `subst` drive is not
-enough: the tools follow it back to the long path), and put the C++ build folder in
-`C:\cx` by adding `externalNativeBuild { cmake { buildStagingDirectory = file("C:/cx") } }`
-inside `android { ... }` in the copy's `android\app\build.gradle`:
-```powershell
-robocopy D:\path\to\mobile C:\da /MIR /XD android\app\build android\app\.cxx android\build android\.gradle /XF *.apk
-cd C:\da\android
-$env:NODE_ENV = 'production'
-.\gradlew.bat assembleRelease
-```
-
-The APK is `mobile\android\app\build\outputs\apk\release\app-release.apk`. Copy it to
-your phone and open it, allowing "Install unknown apps" when Android asks. The first
-build takes 10+ minutes while Gradle downloads its dependencies. The `android` folder is
-generated, so it's not committed; run `prebuild` again after changing `app.json`.
+The APK is `C:\eh\android\app\build\outputs\apk\release\app-release.apk`. Copy it to your phone
+and open it, allowing "Install unknown apps" when Android asks. The first build takes 10+ minutes
+while Gradle downloads its dependencies. The `android` folder is generated, so it's not committed;
+run `prebuild` again after changing `app.json`.
 
 ## Sample logins
 

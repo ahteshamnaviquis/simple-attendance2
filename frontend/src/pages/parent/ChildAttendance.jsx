@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { getChildAttendance } from '../../api';
 import { addDays, formatLongDate, todayString } from '../../utils';
+import { useLiveTick } from '../../live';
 
 const RANGES = [30, 60, 90, 180];
 
@@ -11,13 +12,15 @@ export default function ChildAttendance({ child, switcher }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
+  const saved = useLiveTick('attendance'); // the class's attendance just saved (live.js)
+
   useEffect(() => {
     const to = todayString();
     setError('');
     getChildAttendance(child.studentId, { from: addDays(to, -(days - 1)), to })
       .then(setData)
       .catch((err) => setError(err.message));
-  }, [child.studentId, days]);
+  }, [child.studentId, days, saved]);
 
   const summary = data?.summary;
 

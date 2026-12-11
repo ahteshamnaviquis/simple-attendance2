@@ -2,6 +2,8 @@
 //
 //   GET    /?kind=&status=   admins and the super admin: all; parents and teachers: their own
 //   GET    /open-count       { count } of open items (the office only; 0 for others)
+//   GET    /new-replies      { count } of the writer's items with a reply they haven't seen
+//   POST   /seen             the writer has seen every reply (the Complaints page was opened)
 //   POST   /                 { kind, subject, body, studentId }  a parent or teacher writes one
 //   POST   /:id/reply        { reply, status: 'open' | 'resolved' }  the office answers
 //   DELETE /:id              the writer removes theirs while it has no reply yet
@@ -11,6 +13,8 @@
 //   children it is about (optional).
 // - Only the school office (every admin and the super admin) reads and answers
 //   them; the writer sees the reply and the status.
+// - A reply is new for the writer until they open the page (replySeenAt is
+//   then later than repliedAt). Changing only the status adds no new reply.
 
 const express = require('express');
 const { readData, updateData } = require('../store');
@@ -25,6 +29,8 @@ const STATUSES = ['open', 'resolved'];
 const requireOffice = requireRole('superadmin', 'admin');
 const requireWriter = requireRole('teacher', 'parent');
 
+const hasNewReply = (f) => Boolean(f.reply && f.repliedAt && (!f.replySeenAt || f.replySeenAt < f.repliedAt));
+
 // GET /api/feedback
 router.get('/', async (req, res) => {
   const { kind, status } = req.query;
@@ -34,7 +40,9 @@ router.get('/', async (req, res) => {
     .filter((f) => isOffice(req.user) || f.fromId === req.user.id)
     .filter((f) => !kind || f.kind === kind)
     .filter((f) => !status || f.status === status)
-    .sort((a, b) => (b.status === 'open') - (a.status === 'open') || b.createdAt.localeCompare(a.createdAt));
+    .sort((a, b) => (b.status === 'open') - (a.status === 'open') || b.createdAt.localeCompare(a.createdAt))
+    // The writer's own: newReply marks replies they haven't seen yet.
+    .map((f) => (f.fromId === req.user.id ? { ...f, newReply: hasNewReply(f) } : f));
   res.json(list);
 });
 
@@ -42,6 +50,23 @@ router.get('/', async (req, res) => {
 router.get('/open-count', async (req, res) => {
   if (!isOffice(req.user)) return res.json({ count: 0 });
   res.json({ count: (await readData('feedback')).filter((f) => f.status === 'open').length });
+});
+
+// GET /api/feedback/new-replies
+router.get('/new-replies', async (req, res) => {
+  const list = await readData('feedback');
+  res.json({ count: list.filter((f) => f.fromId === req.user.id && hasNewReply(f)).length });
+});
+
+// POST /api/feedback/seen
+router.post('/seen', requireWriter, async (req, res) => {
+  const now = new Date().toISOString();
+  await updateData('feedback', (list) =>
+    list.some((f) => f.fromId === req.user.id && hasNewReply(f))
+      ? list.map((f) => (f.fromId === req.user.id && hasNewReply(f) ? { ...f, replySeenAt: now } : f))
+      : list
+  );
+  res.json({ ok: true });
 });
 
 // POST /api/feedback
@@ -71,6 +96,7 @@ router.post('/', requireWriter, async (req, res) => {
     reply: '',
     repliedBy: null,
     repliedAt: null,
+    replySeenAt: null,
     createdAt: new Date().toISOString(),
   };
   await updateData('feedback', (list) => [...list, item]);

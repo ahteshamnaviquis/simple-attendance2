@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EducationHub user guide</title>
+<!-- The source of docs/EducationHub-User-Guide.pdf (A4). To print it again (PowerShell):
+     & 'C:\Program Files\Google\Chrome\Application\chrome.exe' -headless=new -user-data-dir="$env:TEMP\eh-pdf"
+       -allow-file-access-from-files -no-pdf-header-footer -virtual-time-budget=10000
+       -print-to-pdf=docs\EducationHub-User-Guide.pdf file:///D:/Projects/Claude/SimpleAttendence/docs/user-guide/guide.html
+     (each option starts with two dashes; HTML comments can't hold them). The screenshots are
+     copies of mobile/store/play-store/phone/*.png and the logo of frontend/public/educationhub.svg. -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #0f1b3d;
+    --ink2: #4a5678;
+    --line: #dfe6f3;
+    --blue: #1d5fd1;
+    --blue-dark: #10367f;
+    --gold: #ffc233;
+    --sa: #5b3fd6;   /* super admin */
+    --ad: #1d5fd1;   /* admin */
+    --te: #0e9467;   /* teacher */
+    --pa: #e0761a;   /* parent */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body {
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+    color: var(--ink);
+    font-size: 10.5pt;
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    background: #fff;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    background: radial-gradient(circle at 85% 8%, #3d86f5 0, transparent 45%),
+                linear-gradient(150deg, #2f78f0 0%, #1a4fbf 45%, #0d2c6e 100%);
+    color: #fff;
+  }
+  .cover .ring { position: absolute; border-radius: 50%; border: 22mm solid rgba(255,255,255,.06); }
+  .cover .r1 { width: 190mm; height: 190mm; right: -70mm; top: -60mm; }
+  .cover .r2 { width: 120mm; height: 120mm; left: -50mm; bottom: -30mm; border-width: 14mm; }
+  .dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.12) 1.2px, transparent 1.3px);
+    background-size: 7mm 7mm;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 55%);
+            mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 55%);
+  }
+  .cover-top { position: absolute; left: 20mm; top: 22mm; display: flex; align-items: center; gap: 4mm; }
+  .cover-top img { width: 16mm; height: 16mm; border-radius: 4mm; box-shadow: 0 2mm 6mm rgba(0,0,0,.25); }
+  .cover-top span { font-weight: 700; font-size: 14pt; letter-spacing: .2px; }
+  .cover h1 { position: absolute; left: 20mm; top: 56mm; font-size: 44pt; line-height: 1.02; font-weight: 800; letter-spacing: -1px; }
+  .cover h1 em { font-style: normal; color: var(--gold); }
+  .cover .tag { position: absolute; left: 20mm; top: 106mm; width: 95mm; font-size: 13pt; color: #dbe7ff; line-height: 1.45; }
+  .chips { position: absolute; left: 20mm; top: 132mm; display: flex; flex-wrap: wrap; gap: 2.5mm; width: 72mm; }
+  .chips span { background: rgba(255,255,255,.14); border: .3mm solid rgba(255,255,255,.25); border-radius: 20mm; padding: 1.5mm 4mm; font-size: 9.5pt; font-weight: 600; }
+  .cover .phones { position: absolute; right: -8mm; top: 128mm; width: 120mm; height: 170mm; }
+  .cover .phones .phone { position: absolute; width: 62mm; }
+  .cover .phones .p1 { left: 0; top: 18mm; transform: rotate(-8deg); }
+  .cover .phones .p2 { left: 50mm; top: 0; transform: rotate(6deg); }
+  .cover-foot { position: absolute; left: 20mm; bottom: 18mm; font-size: 9.5pt; color: #b9cdf5; }
+  .cover-foot b { color: #fff; font-weight: 700; }
+
+  /* ---------- Phone mockup ---------- */
+  .phone {
+    background: #0b1430;
+    border-radius: 7mm;
+    padding: 2mm;
+    box-shadow: 0 6mm 14mm rgba(9, 25, 70, .35), 0 0 0 .4mm rgba(255,255,255,.08) inset;
+  }
+  .phone img { display: block; width: 100%; border-radius: 5.2mm; }
+
+  /* ---------- Inner pages ---------- */
+  .band {
+    position: relative;
+    height: 62mm;
+    padding: 18mm 18mm 0;
+    color: #fff;
+    overflow: hidden;
+  }
+  .band::before { /* soft shapes */
+    content: ''; position: absolute; right: -30mm; top: -45mm; width: 110mm; height: 110mm;
+    border-radius: 50%; border: 16mm solid rgba(255,255,255,.08);
+  }
+  .band::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.13) 1.1px, transparent 1.2px);
+    background-size: 6mm 6mm;
+    -webkit-mask-image: linear-gradient(100deg, transparent 35%, #000 100%);
+            mask-image: linear-gradient(100deg, transparent 35%, #000 100%);
+  }
+  .band .kicker { font-size: 9pt; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; opacity: .8; }
+  .band h2 { font-size: 30pt; font-weight: 800; letter-spacing: -.5px; line-height: 1.1; margin-top: 1.5mm; display: flex; align-items: center; gap: 4mm; }
+  .band h2 .ic { width: 13mm; height: 13mm; border-radius: 3.5mm; background: rgba(255,255,255,.18); display: grid; place-items: center; }
+  .band h2 .ic svg { width: 7.5mm; height: 7.5mm; }
+  .band p { margin-top: 3mm; max-width: 125mm; font-size: 11pt; opacity: .92; position: relative; z-index: 1; }
+  .b-blue { background: linear-gradient(120deg, #2f78f0, #123f9c); }
+  .b-sa { background: linear-gradient(120deg, #7a5cf0, #3b23a8); }
+  .b-ad { background: linear-gradient(120deg, #2f78f0, #123f9c); }
+  .b-te { background: linear-gradient(120deg, #19b582, #0a6b4b); }
+  .b-pa { background: linear-gradient(120deg, #f59a3c, #c4560c); }
+
+  .content { padding: 9mm 18mm 0; }
+  .cols { display: grid; grid-template-columns: 1fr 60mm; gap: 9mm; align-items: start; }
+  .cols.two-phones { grid-template-columns: 1fr 84mm; gap: 7mm; }
+  .showcase { margin-top: 6mm; border-radius: 6mm; padding: 8mm 6mm 6mm; display: flex; justify-content: center; gap: 7mm; background: linear-gradient(135deg, #fff4e8, #fde6cf); border: .3mm solid #f8d8b4; }
+  .showcase figure { width: 46mm; text-align: center; }
+  .showcase figcaption { font-size: 8.5pt; color: #9a5a0c; font-weight: 700; margin-top: 3mm; }
+  .showcase .phone { border-radius: 6mm; padding: 1.6mm; }
+  .showcase .phone img { border-radius: 4.6mm; }
+  .pa-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+
+  .group { margin-bottom: 5mm; }
+  .group h3 { font-size: 11.5pt; font-weight: 800; display: flex; align-items: center; gap: 2.5mm; margin-bottom: 1.8mm; }
+  .group h3 .dot { width: 7mm; height: 7mm; border-radius: 2mm; display: grid; place-items: center; }
+  .group h3 .dot svg { width: 4.2mm; height: 4.2mm; }
+  .group ul { list-style: none; }
+  .group li { position: relative; padding-left: 4.5mm; margin: 1mm 0; color: var(--ink2); font-size: 9.8pt; }
+  .group li::before { content: ''; position: absolute; left: .5mm; top: 2.2mm; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: var(--accent, var(--blue)); }
+  .group li b { color: var(--ink); font-weight: 700; }
+  .sa { --accent: var(--sa); } .ad { --accent: var(--ad); } .te { --accent: var(--te); } .pa { --accent: var(--pa); }
+  .sa .dot { background: #ece7ff; color: var(--sa); }
+  .ad .dot { background: #e3edff; color: var(--ad); }
+  .te .dot { background: #dcf5ea; color: var(--te); }
+  .pa .dot { background: #fdecd9; color: var(--pa); }
+
+  .side { display: flex; flex-direction: column; align-items: center; gap: 3mm; }
+  .side .caption { font-size: 8.5pt; color: var(--ink2); text-align: center; }
+  .phones-row { display: flex; gap: 4mm; align-items: flex-start; }
+  .phones-row .phone { width: 40mm; border-radius: 5.5mm; padding: 1.5mm; }
+  .phones-row .phone img { border-radius: 3.8mm; }
+  .phones-row .phone:nth-child(2) { margin-top: 12mm; }
+
+  .note {
+    border-radius: 4mm; padding: 4mm 5mm; font-size: 9.5pt; color: var(--ink2);
+    background: #f3f6fc; border: .3mm solid var(--line); display: flex; gap: 3mm; align-items: flex-start;
+  }
+  .note svg { flex: none; width: 5mm; height: 5mm; color: var(--blue); margin-top: .3mm; }
+  .note b { color: var(--ink); }
+
+  .foot {
+    position: absolute; left: 18mm; right: 18mm; bottom: 10mm;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 8pt; color: #8a95b0; border-top: .3mm solid var(--line); padding-top: 3mm;
+  }
+  .foot .brand { display: flex; align-items: center; gap: 2mm; font-weight: 700; color: var(--ink2); }
+  .foot img { width: 5mm; height: 5mm; border-radius: 1.3mm; }
+
+  /* ---------- Overview ---------- */
+  .lead { font-size: 12pt; color: var(--ink2); max-width: 165mm; }
+  .lead b { color: var(--ink); }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 8mm; }
+  .role-card { border-radius: 5mm; padding: 6mm; color: #fff; position: relative; overflow: hidden; min-height: 52mm; }
+  .role-card::after { content: ''; position: absolute; right: -14mm; bottom: -14mm; width: 40mm; height: 40mm; border-radius: 50%; border: 6mm solid rgba(255,255,255,.12); }
+  .role-card .ic { width: 11mm; height: 11mm; border-radius: 3mm; background: rgba(255,255,255,.2); display: grid; place-items: center; margin-bottom: 3mm; }
+  .role-card .ic svg { width: 6mm; height: 6mm; }
+  .role-card h4 { font-size: 14pt; font-weight: 800; }
+  .role-card p { font-size: 9.5pt; opacity: .92; margin-top: 1mm; position: relative; z-index: 1; }
+  .role-card .pg { position: absolute; right: 6mm; top: 6mm; font-size: 8pt; font-weight: 700; opacity: .75; }
+  .platforms { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 8mm; }
+  .platform { border: .3mm solid var(--line); border-radius: 5mm; padding: 5mm 6mm; display: flex; gap: 4mm; align-items: center; background: #fbfcff; }
+  .platform .ic { width: 12mm; height: 12mm; border-radius: 3.5mm; background: #e3edff; color: var(--blue); display: grid; place-items: center; flex: none; }
+  .platform .ic svg { width: 6.5mm; height: 6.5mm; }
+  .platform h5 { font-size: 11pt; font-weight: 800; }
+  .platform p { font-size: 9pt; color: var(--ink2); }
+
+  /* ---------- Exam journey (super admin) ---------- */
+  .journey { margin-top: 2mm; border-radius: 5mm; background: linear-gradient(135deg, #f4f1ff, #eef3ff); border: .3mm solid #e2dcfb; padding: 5mm 6mm 6mm; }
+  .journey h4 { font-size: 10.5pt; font-weight: 800; color: var(--sa); margin-bottom: 4mm; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; position: relative; }
+  .steps::before { content: ''; position: absolute; left: 8%; right: 8%; top: 5mm; height: .6mm; background: repeating-linear-gradient(90deg, #b9abf5 0 2mm, transparent 2mm 3.5mm); }
+  .step { position: relative; text-align: center; }
+  .step .n { width: 10mm; height: 10mm; border-radius: 50%; margin: 0 auto 2mm; background: var(--sa); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 10pt; box-shadow: 0 0 0 1.5mm #f1edff; }
+  .step b { display: block; font-size: 9pt; }
+  .step span { display: block; font-size: 8pt; color: var(--ink2); line-height: 1.35; margin-top: .5mm; }
+  .step .who { display: inline-block; margin-top: 1.5mm; font-size: 7pt; font-weight: 700; padding: .5mm 2mm; border-radius: 3mm; }
+  .who.s { background: #ece7ff; color: var(--sa); }
+  .who.t { background: #dcf5ea; color: var(--te); }
+  .who.p { background: #fdecd9; color: var(--pa); }
+
+  /* ---------- Permissions table ---------- */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 8.8pt; }
+  th { text-align: left; font-weight: 700; color: #fff; padding: 2.2mm 3mm; }
+  td { padding: 2mm 3mm; border-bottom: .3mm solid var(--line); color: var(--ink2); vertical-align: top; }
+  td:first-child { color: var(--ink); font-weight: 600; }
+  .perm th { background: var(--ad); }
+  .perm th:first-child { border-top-left-radius: 2.5mm; } .perm th:last-child { border-top-right-radius: 2.5mm; }
+  .pill { display: inline-block; padding: .3mm 2.4mm; border-radius: 3mm; font-weight: 700; font-size: 7.8pt; }
+  .on { background: #dcf5ea; color: #0a6b4b; } .off { background: #eef1f6; color: #6b7690; }
+
+  /* ---------- Comparison ---------- */
+  .compare th { font-size: 9pt; text-align: center; padding: 3mm 2mm; }
+  .compare th:first-child { text-align: left; background: var(--ink); border-top-left-radius: 3mm; }
+  .compare th.sa { background: var(--sa); } .compare th.ad { background: var(--ad); }
+  .compare th.te { background: var(--te); } .compare th.pa { background: var(--pa); border-top-right-radius: 3mm; }
+  .compare td { text-align: center; font-size: 8.6pt; padding: 2.9mm 1.5mm; }
+  .compare td:first-child { text-align: left; padding-left: 3mm; }
+  .compare tr:nth-child(even) td { background: #f7f9fd; }
+  .y { color: #0a6b4b; font-weight: 700; } .n { color: #b3bccf; } .p { color: #9a5a0c; font-weight: 600; }
+  .legend { margin-top: 4mm; display: flex; gap: 6mm; font-size: 8.5pt; color: var(--ink2); }
+
+  /* ---------- Features ---------- */
+  .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .feat { border: .3mm solid var(--line); border-radius: 5mm; padding: 5mm; background: #fff; position: relative; overflow: hidden; }
+  .feat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1.5mm; background: var(--accent); }
+  .feat h3 { font-size: 11.5pt; font-weight: 800; display: flex; gap: 2.5mm; align-items: center; margin-bottom: 2.5mm; }
+  .feat h3 .dot { width: 7mm; height: 7mm; border-radius: 2mm; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, #fff); color: var(--accent); }
+  .feat h3 .dot svg { width: 4.2mm; height: 4.2mm; }
+  .feat ol { list-style: none; counter-reset: s; }
+  .feat ol li { counter-increment: s; position: relative; padding-left: 7mm; margin: 1.6mm 0; font-size: 9pt; color: var(--ink2); line-height: 1.42; }
+  .feat ol li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 4.6mm; height: 4.6mm; border-radius: 50%; background: var(--accent); color: #fff; font-size: 7pt; font-weight: 800; display: grid; place-items: center; }
+  .feat ul { list-style: none; }
+  .feat ul li { position: relative; padding-left: 4.5mm; margin: 1.5mm 0; font-size: 9pt; color: var(--ink2); }
+  .feat ul li::before { content: ''; position: absolute; left: .5mm; top: 2mm; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: var(--accent); }
+
+  /* ---------- Sign in ---------- */
+  .who-table th { background: var(--blue); }
+  .who-table th:first-child { border-top-left-radius: 2.5mm; } .who-table th:last-child { border-top-right-radius: 2.5mm; }
+  .user-eg { display: flex; align-items: center; gap: 1.5mm; margin: 4mm 0 6mm; font-size: 15pt; font-weight: 800; }
+  .user-eg .a { background: #e3edff; color: var(--blue); padding: 1.5mm 3.5mm; border-radius: 2.5mm; }
+  .user-eg .b { background: #fff3d6; color: #8a5a00; padding: 1.5mm 3.5mm; border-radius: 2.5mm; }
+  .user-eg .lbl { font-size: 8pt; font-weight: 600; color: var(--ink2); display: block; text-align: center; margin-top: 1mm; }
+
+  /* ---------- Back ---------- */
+  .back { background: linear-gradient(150deg, #2f78f0 0%, #1a4fbf 50%, #0d2c6e 100%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .back img { width: 34mm; height: 34mm; border-radius: 8mm; box-shadow: 0 4mm 12mm rgba(0,0,0,.3); }
+  .back h2 { font-size: 26pt; font-weight: 800; margin-top: 7mm; }
+  .back p { color: #dbe7ff; margin-top: 2mm; font-size: 11.5pt; }
+  .back .url { margin-top: 8mm; background: rgba(255,255,255,.14); border: .3mm solid rgba(255,255,255,.3); padding: 2.5mm 7mm; border-radius: 20mm; font-weight: 700; }
+  .back small { position: absolute; bottom: 16mm; color: #b9cdf5; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<!-- Icons -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5z"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-office" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></symbol>
+    <symbol id="i-teacher" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s3-2 10 0 10 0 10 0v13s-3 2-10 0-10 0-10 0z"/><path d="M12 6v13"/></symbol>
+    <symbol id="i-parent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 21v-1a6.5 6.5 0 0 1 13 0v1"/><circle cx="18" cy="10" r="2.5"/><path d="M16.5 21v-.5a4.5 4.5 0 0 1 5-4.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></symbol>
+    <symbol id="i-exam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M14.5 8.5l2 2"/></symbol>
+  </defs>
+</svg>
+
+<!-- ================= 1. Cover ================= -->
+<section class="page cover">
+  <div class="dots"></div>
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="cover-top"><img src="logo.svg" alt=""><span>EducationHub</span></div>
+  <h1>User<br>guide<em>.</em></h1>
+  <p class="tag">Your school, teachers and parents in one place. What each person can do on the website and in the Android app.</p>
+  <div class="chips">
+    <span>Attendance</span><span>Examinations</span><span>Messages</span><span>Leaves</span><span>Diary</span><span>Gallery</span>
+  </div>
+  <div class="phones">
+    <div class="phone p1"><img src="1-parent-children.png" alt=""></div>
+    <div class="phone p2"><img src="5-school-dashboard.png" alt=""></div>
+  </div>
+  <div class="cover-foot"><b>EducationHub</b> by ZA Technologz · December 2026</div>
+</section>
+
+<!-- ================= 2. Overview ================= -->
+<section class="page">
+  <div class="band b-blue">
+    <div class="kicker">Welcome</div>
+    <h2>What EducationHub is</h2>
+    <p>One place for a school's daily work: attendance, examinations, messages with parents, leave applications, complaints and a photo gallery.</p>
+  </div>
+  <div class="content">
+    <p class="lead">Each school has its own students, staff, look and logo. <b>People only ever see their own school.</b> There are four roles in a school, and each one sees a menu made for its work.</p>
+
+    <div class="roles">
+      <div class="role-card b-sa"><span class="pg">Page 3</span>
+        <div class="ic"><svg><use href="#i-crown"/></svg></div>
+        <h4>Super admin</h4>
+        <p>The head of the school. Runs examinations, staff and settings, and sees everything.</p>
+      </div>
+      <div class="role-card b-ad"><span class="pg">Page 4</span>
+        <div class="ic"><svg><use href="#i-office"/></svg></div>
+        <h4>Admin</h4>
+        <p>The school office. Looks after students, classes, attendance reports, leaves and parents' questions.</p>
+      </div>
+      <div class="role-card b-te"><span class="pg">Page 5</span>
+        <div class="ic"><svg><use href="#i-teacher"/></svg></div>
+        <h4>Teacher</h4>
+        <p>Takes daily attendance, enters exam marks for their subjects, writes the diary and talks to parents.</p>
+      </div>
+      <div class="role-card b-pa"><span class="pg">Page 6</span>
+        <div class="ic"><svg><use href="#i-parent"/></svg></div>
+        <h4>Parent</h4>
+        <p>Follows their own children's attendance and results, and contacts the school.</p>
+      </div>
+    </div>
+
+    <div class="platforms">
+      <div class="platform">
+        <div class="ic"><svg><use href="#i-web"/></svg></div>
+        <div><h5>Website</h5><p>educationhub.zatechnologz.com. Every feature, including settings.</p></div>
+      </div>
+      <div class="platform">
+        <div class="ic"><svg><use href="#i-phone"/></svg></div>
+        <div><h5>Android app</h5><p>EducationHub on Google Play. The same login and the same data.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand"><img src="logo.svg" alt="">EducationHub user guide</span><span>2</span></div>
+</section>
+
+<!-- ================= 3. Super admin ================= -->
+<section class="page sa">
+  <div class="band b-sa">
+    <div class="kicker">Role 1 of 4</div>
+    <h2><span class="ic"><svg><use href="#i-crown"/></svg></span>Super admin</h2>
+    <p>The head of the school. Sees the whole school, runs examinations, manages staff, and decides what admins may do.</p>
+  </div>
+  <div class="content">
+    <div class="cols" style="grid-template-columns: 1fr 1fr; gap: 8mm;">
+      <div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-dash"/></svg></span>Check attendance</h3>
+          <ul>
+            <li>Open the dashboard for any day: students, present, absent, attendance rate and reports submitted.</li>
+            <li>See which classes have <b>not submitted</b> attendance yet.</li>
+            <li>See each class, the rate over the last 7 or 14 days, the day's absence reasons, and the students absent most often.</li>
+            <li>Use the submission tracker; click a day to open that class's attendance.</li>
+          </ul>
+        </div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-people"/></svg></span>Manage people</h3>
+          <ul>
+            <li>Add, edit, disable or remove <b>teachers</b>.</li>
+            <li>Add, edit and remove <b>admins</b>.</li>
+            <li>See every parent with their children and contacts; edit or disable their login, and message them.</li>
+          </ul>
+        </div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-gear"/></svg></span>Settings <span style="font-weight:600;color:var(--ink2);font-size:9pt">(website)</span></h3>
+          <ul>
+            <li>Set the school's name, logo, colours, font and corners.</li>
+            <li>Choose which areas admins may manage.</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-exam"/></svg></span>Run examinations</h3>
+          <ul>
+            <li>Create an exam for one or several classes; choose subjects, maximum and pass marks.</li>
+            <li>Follow each subject's marks entry: Pending, In progress or Submitted.</li>
+            <li><b>Reopen</b> a subject so its teacher can correct marks.</li>
+            <li><b>Publish</b> when all marks are in; parents then see results. Unpublish if needed.</li>
+            <li>View the class result sheet and each student's result card.</li>
+            <li>Disable an exam to hide it from teachers, or delete it.</li>
+          </ul>
+        </div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-chat"/></svg></span>Talk to parents and staff</h3>
+          <ul>
+            <li>Answer the school office's messages; write to one parent, a class, or all parents.</li>
+            <li>Answer complaints and suggestions, and see how many each admin resolved.</li>
+            <li>Make photo albums for the school or a class.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="journey">
+      <h4>An exam from start to finish</h4>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><b>Create</b><span>Classes, subjects and marks</span><span class="who s">Super admin</span></div>
+        <div class="step"><div class="n">2</div><b>Enter marks</b><span>Each teacher, own subject</span><span class="who t">Teacher</span></div>
+        <div class="step"><div class="n">3</div><b>Submit</b><span>Locked; can be reopened</span><span class="who t">Teacher</span></div>
+        <div class="step"><div class="n">4</div><b>Publish</b><span>Result cards go to parents</span><span class="who s">Super admin</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand"><img src="logo.svg" alt="">EducationHub user guide</span><span>App: Home, Exams, Messages, More (teachers, complaints, gallery) · 3</span></div>
+</section>
+
+<!-- ================= 4. Admin ================= -->
+<section class="page ad">
+  <div class="band b-ad">
+    <div class="kicker">Role 2 of 4</div>
+    <h2><span class="ic"><svg><use href="#i-office"/></svg></span>Admin</h2>
+    <p>The school office. Follows attendance for every class, keeps the school's records up to date, and handles parents' requests.</p>
+  </div>
+  <div class="content">
+    <div class="cols">
+      <div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-dash"/></svg></span>Check attendance</h3>
+          <ul>
+            <li>The same dashboard as the super admin, for any day and every class.</li>
+            <li>The <b>attendance report</b>: every class's daily reports, filtered by class and date.</li>
+            <li>Open a report to see who was absent and why, correct it, or print it.</li>
+          </ul>
+        </div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-folder"/></svg></span>Keep school records</h3>
+          <ul>
+            <li><b>Students</b>: add, edit, move and remove students in any class.</li>
+            <li><b>Classes</b>: add and rename classes, choose each class teacher.</li>
+            <li><b>Subjects</b>: each class's subjects and the teacher of each.</li>
+            <li><b>Parents</b>: add parents with their login on the student form.</li>
+          </ul>
+        </div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-inbox"/></svg></span>Handle requests</h3>
+          <ul>
+            <li><b>Leaves</b>: approve or reject parents' applications, with a note.</li>
+            <li><b>Messages</b>: the office's conversations with parents, shared by all admins.</li>
+            <li><b>Complaints and suggestions</b>: reply, resolve or reopen.</li>
+            <li><b>Gallery</b>: albums for the school or any class.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="side">
+        <div class="phone" style="width:60mm"><img src="5-school-dashboard.png" alt=""></div>
+        <div class="caption">The admin's Home screen in the app: today's attendance at a glance.</div>
+      </div>
+    </div>
+
+    <div class="group" style="margin-top:2mm"><h3><span class="dot"><svg><use href="#i-key"/></svg></span>What the super admin allows</h3></div>
+    <table class="perm">
+      <tr><th>Area</th><th>Lets admins</th><th style="width:22mm">Default</th></tr>
+      <tr><td>Students</td><td>Add, edit and remove students in any class</td><td><span class="pill on">On</span></td></tr>
+      <tr><td>Classes</td><td>Add and rename classes, choose each class teacher</td><td><span class="pill on">On</span></td></tr>
+      <tr><td>Subjects</td><td>The subject list, each class's subjects and subject teachers</td><td><span class="pill on">On</span></td></tr>
+      <tr><td>Parents</td><td>Add parents on the student form, edit or disable parent logins</td><td><span class="pill on">On</span></td></tr>
+      <tr><td>Teachers</td><td>Add and edit teacher accounts</td><td><span class="pill off">Off</span></td></tr>
+      <tr><td>Examinations</td><td>Create, edit and publish exams, enter or reopen marks</td><td><span class="pill off">Off</span></td></tr>
+    </table>
+  </div>
+  <div class="foot"><span class="brand"><img src="logo.svg" alt="">EducationHub user guide</span><span>App: Home, Attendance, Messages, More · 4</span></div>
+</section>
+
+<!-- ================= 5. Teacher ================= -->
+<section class="page te">
+  <div class="band b-te">
+    <div class="kicker">Role 3 of 4</div>
+    <h2><span class="ic"><svg><use href="#i-teacher"/></svg></span>Teacher</h2>
+    <p>Works only with the classes they teach, as class teacher or subject teacher.</p>
+  </div>
+  <div class="content">
+    <div class="cols two-phones">
+      <div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-dash"/></svg></span>Dashboard</h3>
+          <ul>
+            <li>Their classes, with the number of students in each and in total.</li>
+            <li>Messages with parents, read and unread.</li>
+            <li>School days on which their class's attendance was missed.</li>
+          </ul>
+        </div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-check"/></svg></span>Take attendance</h3>
+          <ul>
+            <li>Pick the class and date; <b>tap a student</b> to mark them absent and give a reason.</li>
+            <li>Present and absent are counted automatically.</li>
+            <li>Taking it again the same day edits the same report.</li>
+            <li>Past reports are under <b>My reports</b>.</li>
+          </ul>
+        </div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-exam"/></svg></span>Enter exam marks</h3>
+          <ul>
+            <li>Every exam subject they teach, with its marks entry status.</li>
+            <li>Enter each student's marks or mark them absent, with remarks.</li>
+            <li><b>Submit</b> when done. Submitted marks are locked until the super admin reopens them.</li>
+            <li>Teachers do not create or publish exams.</li>
+          </ul>
+        </div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-book"/></svg></span>Students, diary and parents</h3>
+          <ul>
+            <li><b>My students</b>: see and update the students in their classes.</li>
+            <li><b>Diary</b>: homework and notes for their classes and subjects.</li>
+            <li><b>Messages</b>: private chats with their students' parents; write to one parent or a whole class.</li>
+            <li><b>Gallery</b>: albums for a class they teach.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="side">
+        <div class="phones-row">
+          <div class="phone"><img src="6-teacher.png" alt=""></div>
+          <div class="phone"><img src="7-more.png" alt=""></div>
+        </div>
+        <div class="caption">A teacher's Home and More screens in the app.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand"><img src="logo.svg" alt="">EducationHub user guide</span><span>App: Home, Attendance, Exams, Messages, More · 5</span></div>
+</section>
+
+<!-- ================= 6. Parent ================= -->
+<section class="page pa">
+  <div class="band b-pa">
+    <div class="kicker">Role 4 of 4</div>
+    <h2><span class="ic"><svg><use href="#i-parent"/></svg></span>Parent</h2>
+    <p>Sees only their own children. With more than one child at the school, tabs switch between them.</p>
+  </div>
+  <div class="content">
+    <div class="pa-cols">
+      <div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-heart"/></svg></span>Follow each child</h3>
+          <ul>
+            <li><b>My children</b>: class, attendance over the last 30 days, latest result, and who teaches them.</li>
+            <li><b>Attendance</b>: day by day, with absence reasons.</li>
+            <li><b>Results</b>: every published exam, and a printable result card with marks for each subject.</li>
+          </ul>
+        </div>
+        <div class="note"><svg><use href="#i-shield"/></svg><div><b>Private by design.</b> A parent can never see other children, other families' messages, or exams that are not yet published.</div></div>
+      </div>
+      <div>
+        <div class="group"><h3><span class="dot"><svg><use href="#i-chat"/></svg></span>Contact the school</h3>
+          <ul>
+            <li><b>Messages</b>: one private chat with the school office, and one with each of the child's teachers. Each chat says who the person is.</li>
+            <li><b>Leaves</b>: apply for leave for a child, see the decision, and withdraw it while pending.</li>
+            <li><b>Complaints and suggestions</b>: write to the school office, name the child, and see the reply.</li>
+            <li><b>Gallery</b>: photos of the whole school and of their children's classes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="showcase">
+      <figure><div class="phone"><img src="1-parent-children.png" alt=""></div><figcaption>My children</figcaption></figure>
+      <figure><div class="phone"><img src="2-parent-attendance.png" alt=""></div><figcaption>Attendance</figcaption></figure>
+      <figure><div class="phone"><img src="3-parent-results.png" alt=""></div><figcaption>Result card</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span class="brand"><img src="logo.svg" alt="">EducationHub user guide</span><span>App: Children, Attendance, Results, Messages, More · 6</span></div>
+</section>
+
+<!-- ================= 7. Comparison ================= -->
+<section class="page">
+  <div class="band b-blue" style="height:52mm">
+    <div class="kicker">At a glance</div>
+    <h2>Roles side by side</h2>
+  </div>
+  <div class="content">
+    <table class="compare">
+      <tr><th>Feature</th><th class="sa">Super admin</th><th class="ad">Admin</th><th class="te">Teacher</th><th class="pa">Parent</th></tr>
+      <tr><td>Attendance dashboard</td><td class="y">All classes</td><td class="y">All classes</td><td class="y">Own classes</td><td class="y">Own children</td></tr>
+      <tr><td>Take or edit attendance</td><td class="y">From dashboard</td><td class="y">Yes</td><td class="y">Own classes</td><td class="n">No</td></tr>
+      <tr><td>Attendance report list</td><td class="n">No</td><td class="y">Yes</td><td class="y">Own reports</td><td class="y">Own children</td></tr>
+      <tr><td>Create and publish exams</td><td class="y">Yes</td><td class="p">If allowed</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>Enter exam marks</td><td class="y">Reopen only</td><td class="p">If allowed</td><td class="y">Own subjects</td><td class="n">No</td></tr>
+      <tr><td>Exam results</td><td class="y">All</td><td class="p">If allowed</td><td class="y">Own subjects</td><td class="y">Published, own children</td></tr>
+      <tr><td>Students</td><td class="n">No</td><td class="p">If allowed</td><td class="y">Own classes</td><td class="n">No</td></tr>
+      <tr><td>Classes and subjects</td><td class="n">No</td><td class="p">If allowed</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>Teachers</td><td class="y">Yes</td><td class="p">If allowed</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>Admins</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>Parent logins</td><td class="y">Yes</td><td class="p">If allowed</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>Messages</td><td class="y">All parents</td><td class="y">All parents</td><td class="y">Own students' parents</td><td class="y">Office and own teachers</td></tr>
+      <tr><td>Leaves</td><td class="n">No</td><td class="y">Decide</td><td class="n">No</td><td class="y">Apply</td></tr>
+      <tr><td>Complaints and suggestions</td><td class="y">Answer, summary</td><td class="y">Answer</td><td class="n">No</td><td class="y">Write</td></tr>
+      <tr><td>Diary</td><td class="n">No</td><td class="n">No</td><td class="y">Write</td><td class="n">No</td></tr>
+      <tr><td>Gallery</td><td class="y">Any album</td><td class="y">Any album</td><td class="y">Own classes</td><td class="y">View</td></tr>
+      <tr><td>Website look and settings</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
+    </table>
+    <div class="legend"><span><b class="y">Green</b>: can do it</span><span><b class="p">If allowed</b>: the super admin turns it on for admins</span><span><b class="n">No</b>: not available</span></div>
+  </div>
+  <div class="foot"><span class="brand"><img src="logo.svg" alt="">EducationHub user guide</span><span>7</span></div>
+</section>
+
+<!-- ================= 8. Features ================= -->
+<section class="page">
+  <div class="band b-blue" style="height:52mm">
+    <div class="kicker">Step by step</div>
+    <h2>How the main features work</h2>
+  </div>
+  <div class="content">
+    <div class="feat-grid">
+      <div class="feat te">
+        <h3><span class="dot"><svg><use href="#i-check"/></svg></span>Daily attendance</h3>
+        <ol>
+          <li>The class teacher picks the class and date and marks absent students with a reason.</li>
+          <li>The report is saved for that class and day; taking it again edits it.</li>
+          <li>The dashboard shows the day's numbers and the classes still to submit.</li>
+          <li>Parents see it on their child's attendance page.</li>
+        </ol>
+      </div>
+      <div class="feat sa">
+        <h3><span class="dot"><svg><use href="#i-exam"/></svg></span>Examinations</h3>
+        <ol>
+          <li>The super admin creates the exam with each subject's maximum marks. Pass marks are 33% unless set.</li>
+          <li>Each subject teacher enters marks and submits them.</li>
+          <li>The super admin can reopen a subject for corrections.</li>
+          <li>When every subject is in, the super admin publishes; parents see result cards.</li>
+        </ol>
+      </div>
+      <div class="feat pa">
+        <h3><span class="dot"><svg><use href="#i-cal"/></svg></span>Leave applications</h3>
+        <ol>
+          <li>A parent applies for leave for a child, with the dates and a reason.</li>
+          <li>The school office approves or rejects it, with an optional note.</li>
+          <li>The parent sees the decision, and can withdraw while it is pending.</li>
+        </ol>
+      </div>
+      <div class="feat ad">
+        <h3><span class="dot"><svg><use href="#i-chat"/></svg></span>Messages</h3>
+        <ul>
+          <li>Each conversation is private: one parent and the school office, or one parent and one teacher.</li>
+          <li>Staff can write to one parent, a class, or all parents. Each parent gets their own private conversation.</li>
+          <li>Unread counts show on the menu.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cols" style="margin-top:6mm; grid-template-columns: 1fr 40mm; gap: 8mm; align-items:start">
+      <div>
+        <div class="group ad"><h3><span class="dot"><svg><use href="#i-people"/></svg></span>Students and parents</h3>
+          <ul>
+            <li>Parents are added on the student form, together with their login.</li>
+            <li>A brother or sister can be linked to a parent who is already there.</li>
+            <li>A parent's login is edited or disabled from the Parents page.</li>
+          </ul>
+        </div>
+        <div class="note" style="margin-top:4mm"><svg><use href="#i-info"/></svg><div><b>Everything stays in step.</b> A change made on the website shows in the app, and the other way round, because both use the same school data.</div></div>
+      </div>
+      <div class="side">
+        <div class="phone" style="width:38mm; border-radius:5.5mm"><img src="4-messages.png" alt="" style="border-radius:4mm"></div>
+        <div class="caption">A parent's messages</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand"><img src="logo.svg" alt="">EducationHub user guide</span><span>8</span></div>
+</section>
+
+<!-- ================= 9. Signing in ================= -->
+<section class="page">
+  <div class="band b-blue" style="height:52mm">
+    <div class="kicker">Getting started</div>
+    <h2>Signing in</h2>
+  </div>
+  <div class="content">
+    <div class="cols">
+      <div>
+        <p class="lead" style="font-size:11pt">Everyone signs in with a username and password from their school. The same login works on the website and in the app.</p>
+
+        <div class="user-eg">
+          <div><span class="a">abc</span><span class="lbl">school prefix</span></div>
+          <div style="color:var(--ink2)">.</div>
+          <div><span class="b">teacher1</span><span class="lbl">the person</span></div>
+        </div>
+        <p style="font-size:9.5pt;color:var(--ink2);margin-bottom:6mm">The school's short prefix comes first, so two schools can use the same names.</p>
+
+        <table class="who-table">
+          <tr><th>Role</th><th>Account made by</th></tr>
+          <tr><td>Super admin</td><td>EducationHub, when the school is set up</td></tr>
+          <tr><td>Admin</td><td>The super admin</td></tr>
+          <tr><td>Teacher</td><td>The super admin, or an admin if allowed</td></tr>
+          <tr><td>Parent</td><td>An admin, on the student form</td></tr>
+        </table>
+
+        <div class="group" style="margin-top:6mm"><h3><span class="dot" style="background:#e3edff;color:var(--blue)"><svg><use href="#i-info"/></svg></span>Good to know</h3>
+          <ul>
+            <li>The login page shows EducationHub's logo. After signing in, the school's own name, logo and colours appear.</li>
+            <li>A disabled account cannot sign in until it is enabled again.</li>
+            <li>The app's More menu has dark mode, the privacy policy and Log out.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="side">
+        <div class="phone" style="width:60mm"><img src="8-sign-in.png" alt=""></div>
+        <div class="caption">The app's sign-in screen</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="brand"><img src="logo.svg" alt="">EducationHub user guide</span><span>9</span></div>
+</section>
+
+<!-- ================= 10. Back ================= -->
+<section class="page back">
+  <div class="dots"></div>
+  <img src="logo.svg" alt="">
+  <h2>EducationHub</h2>
+  <p>Your school, teachers and parents in one place.</p>
+  <div class="url">educationhub.zatechnologz.com</div>
+  <small>EducationHub by ZA Technologz</small>
+</section>
+
+</body>
+</html>

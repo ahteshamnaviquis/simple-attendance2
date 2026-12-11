@@ -343,6 +343,7 @@ function buildFeedback(school) {
       reply: answered ? item.reply : '',
       repliedBy: answered ? office.name : null,
       repliedAt: answered ? at(addDays(-daysAgo + 1), 11, 0) : null,
+      replySeenAt: null, // a new reply for the writer
       createdAt,
     });
   };

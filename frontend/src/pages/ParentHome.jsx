@@ -4,7 +4,7 @@
 // children (the backend checks every request).
 
 import { useEffect, useState } from 'react';
-import { getMyChildren, getMyUnreadCount } from '../api';
+import { getMyChildren, getMyUnreadCount, getNewFeedbackReplyCount } from '../api';
 import Layout from '../components/Layout.jsx';
 import ChildOverview from './parent/ChildOverview.jsx';
 import ChildAttendance from './parent/ChildAttendance.jsx';
@@ -23,7 +23,7 @@ const MENU = [
   { id: 'results', label: 'Results', icon: 'results' },
   { id: 'messages', label: 'Messages', icon: 'messages' },
   { id: 'leaves', label: 'Leaves', icon: 'leaves' },
-  { id: 'feedback', label: 'Complaints & suggestions', icon: 'feedback' },
+  { id: 'feedback', label: 'Complaints & suggestions', icon: 'feedback', badgeLabel: 'new replies' },
   { id: 'gallery', label: 'Gallery', icon: 'gallery' },
 ];
 
@@ -32,8 +32,10 @@ export default function ParentHome({ user, onLogout }) {
   const [children, setChildren] = useState(null); // null = still loading
   const [childId, setChildId] = useState('');
   const [error, setError] = useState('');
-  const [unread, refreshUnread] = useUnreadCount(getMyUnreadCount);
-  const items = MENU.map((item) => (item.id === 'messages' ? { ...item, badge: unread } : item));
+  const [unread, refreshUnread] = useUnreadCount(getMyUnreadCount, 'messages');
+  const [newReplies, refreshReplies] = useUnreadCount(getNewFeedbackReplyCount, 'feedback');
+  const badges = { messages: unread, feedback: newReplies };
+  const items = MENU.map((item) => ({ ...item, badge: badges[item.id] }));
 
   useEffect(() => {
     getMyChildren()
@@ -79,7 +81,7 @@ export default function ParentHome({ user, onLogout }) {
       )}
       {page === 'messages' && <ParentMessages childList={children ?? []} onRead={refreshUnread} />}
       {page === 'leaves' && children?.length > 0 && <Leaves user={user} childList={children} />}
-      {page === 'feedback' && <Feedback user={user} childList={children ?? []} />}
+      {page === 'feedback' && <Feedback user={user} childList={children ?? []} onChange={refreshReplies} />}
       {page === 'gallery' && <Gallery user={user} />}
     </Layout>
   );

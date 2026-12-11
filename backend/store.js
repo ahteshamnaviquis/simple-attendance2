@@ -25,6 +25,7 @@ const path = require('path');
 const { AsyncLocalStorage } = require('async_hooks');
 const mysql = require('mysql2/promise');
 const { DB } = require('./config');
+const { ensureHashed } = require('./passwords');
 
 // ---------- Which academy's data ----------
 
@@ -118,7 +119,7 @@ const COLLECTIONS = {
     table: 'feedback',
     props:
       'id kind subject body fromId fromName fromRole studentId studentName status reply repliedBy ' +
-      'repliedAt:timestamp createdAt:timestamp',
+      'repliedAt:timestamp replySeenAt:timestamp createdAt:timestamp',
   },
   galleryAlbums: {
     table: 'gallery_albums',
@@ -129,6 +130,7 @@ const COLLECTIONS = {
 
 // Columns added to a table after it was first released. CREATE TABLE IF NOT
 // EXISTS leaves an existing table as it is, so these are added on start when missing.
+// then: SQL run once, right after the column is added (to fill it for old rows).
 const ADDED_COLUMNS = [
   { table: 'students', column: 'gender', definition: 'VARCHAR(10) NULL AFTER name' },
   { table: 'messages', column: 'teacher_id', definition: 'VARCHAR(64) NULL AFTER parent_id' },
@@ -136,6 +138,13 @@ const ADDED_COLUMNS = [
   { table: 'academies', column: 'prefix', definition: 'VARCHAR(3) NULL AFTER name' },
   { table: 'users', column: 'photo', definition: 'JSON NULL AFTER disabled' },
   { table: 'students', column: 'photo', definition: 'JSON NULL AFTER phone' },
+  // Replies already there count as seen, so nobody gets a pile of "new" ones.
+  {
+    table: 'feedback',
+    column: 'reply_seen_at',
+    definition: 'DATETIME(3) NULL AFTER replied_at',
+    then: 'UPDATE feedback SET reply_seen_at = replied_at WHERE replied_at IS NOT NULL',
+  },
 ];
 
 // The order to fill an empty database in, so every row's parents already exist.
@@ -253,6 +262,12 @@ async function readData(name, conn = pool, { lock = false, academy = currentAcad
 // keeps the academyId it has.
 async function saveChanges(conn, name, before, after, academy = currentAcademy()) {
   if (name === 'settings') return saveSettings(conn, before, after, academy);
+  // Passwords are always saved hashed (passwords.js), whoever saves the user.
+  if (name === 'users') {
+    after = await Promise.all(
+      after.map(async (u) => (u.password ? { ...u, password: await ensureHashed(u.password) } : u))
+    );
+  }
 
   const { table, global } = collectionFor(name);
   const scoped = !global && academy !== ALL;
@@ -571,12 +586,14 @@ async function ensureDefaultAcademy() {
 }
 
 async function addMissingColumns() {
-  for (const { table, column, definition } of ADDED_COLUMNS) {
+  for (const { table, column, definition, then } of ADDED_COLUMNS) {
     const [found] = await pool.query(
       'SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
       [table, column]
     );
-    if (found[0].n === 0) await pool.query(`ALTER TABLE ?? ADD COLUMN ?? ${definition}`, [table, column]);
+    if (found[0].n > 0) continue;
+    await pool.query(`ALTER TABLE ?? ADD COLUMN ?? ${definition}`, [table, column]);
+    if (then) await pool.query(then);
   }
 }
 

@@ -73,6 +73,32 @@ test('demo login on: lists active users with data, without passwords, and logs i
   });
 });
 
+test('demo login never offers the review school', async () => {
+  await withServer({ DEMO_LOGIN: 'true', DEMO_LOGIN_USERS: '' }, async (baseUrl) => {
+    const { body: owner } = await call(baseUrl, 'POST', '/api/login', { username: 'owner', password: 'owner123' });
+    const response = await fetch(`${baseUrl}/api/platform/academies`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-User-Id': owner.id },
+      body: JSON.stringify({
+        name: 'Review School',
+        prefix: 'rev',
+        superAdmin: { name: 'Review Super Admin', username: 'superadmin', password: 'secret123' },
+      }),
+    });
+    assert.equal(response.status, 201);
+    const reviewer = (await response.json()).superAdmins[0];
+
+    const list = await call(baseUrl, 'GET', '/api/demo-login');
+    assert.ok(list.body.users.length > 0);
+    assert.ok(list.body.users.every((u) => !u.username.startsWith('rev.')));
+    const quick = await call(baseUrl, 'POST', '/api/demo-login', { userId: reviewer.id });
+    assert.equal(quick.status, 404);
+    // Their username and password still work.
+    const normal = await call(baseUrl, 'POST', '/api/login', { username: 'rev.superadmin', password: 'secret123' });
+    assert.equal(normal.status, 200);
+  });
+});
+
 test('demo login limited to DEMO_LOGIN_USERS', async () => {
   await withServer({ DEMO_LOGIN: 'true', DEMO_LOGIN_USERS: 'admin, sara' }, async (baseUrl) => {
     const list = await call(baseUrl, 'GET', '/api/demo-login');

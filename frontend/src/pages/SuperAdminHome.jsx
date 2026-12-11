@@ -32,8 +32,8 @@ const MENU = [
 export default function SuperAdminHome({ user, onLogout, onSettingsSaved }) {
   const [page, setPage] = useState('dashboard');
   const [messageParentId, setMessageParentId] = useState(null);
-  const [unread, refreshUnread] = useUnreadCount(getUnreadMessageCount);
-  const [openFeedback, refreshFeedback] = useUnreadCount(getOpenFeedbackCount);
+  const [unread, refreshUnread] = useUnreadCount(getUnreadMessageCount, 'messages');
+  const [openFeedback, refreshFeedback] = useUnreadCount(getOpenFeedbackCount, 'feedback');
   const badges = { messages: unread, feedback: openFeedback };
   const items = MENU.map((item) => ({ ...item, badge: badges[item.id] }));
 

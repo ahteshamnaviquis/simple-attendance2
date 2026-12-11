@@ -22,6 +22,7 @@ import SubmissionTracker from './SubmissionTracker.jsx';
 import PendingClasses from './PendingClasses.jsx';
 import AttendanceForm from './AttendanceForm.jsx';
 import Icon from './Icon.jsx';
+import { useLiveUpdate } from '../live';
 
 export default function Dashboard({ user, onShowReports, onTakeAttendance }) {
   const isAdmin = user.role !== 'teacher';
@@ -57,6 +58,8 @@ export default function Dashboard({ user, onShowReports, onTakeAttendance }) {
   }
 
   useEffect(load, [isAdmin]);
+  // Attendance saved anywhere in the school (live.js): the numbers update at once.
+  useLiveUpdate(['attendance', 'students', 'classes', 'teachers'], load);
 
   function closeForm() {
     setFillTarget(null);

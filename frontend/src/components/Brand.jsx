@@ -1,5 +1,5 @@
 // The school's logo and name, as set by the super admin in Settings.
-// Used in the sidebar, on the login page and in the Settings preview.
+// Used in the sidebar, on the login page (EducationHub's own) and in the Settings preview.
 // large: the bigger version on the login page.
 
 import Icon from './Icon.jsx';
@@ -24,8 +24,8 @@ export default function Brand({ theme, large = false }) {
   return (
     <div className="brand" {...nameless}>
       <span className={markClass}>
-        {theme.logo ? (
-          <img src={logoUrl(theme.logo, academyId)} alt="" />
+        {theme.logoSrc || theme.logo ? (
+          <img src={theme.logoSrc ?? logoUrl(theme.logo, academyId)} alt="" />
         ) : (
           <Icon name="check" size={large ? 22 : 19} strokeWidth={2.4} />
         )}

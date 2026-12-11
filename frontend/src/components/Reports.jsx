@@ -8,6 +8,7 @@ import AttendanceForm from './AttendanceForm.jsx';
 import ReportDetails from './ReportDetails.jsx';
 import Icon from './Icon.jsx';
 import { attendanceRate, formatMediumDate, lateInfo, weekdayName } from '../utils';
+import { useLiveUpdate } from '../live';
 
 export default function Reports({ user }) {
   const isAdmin = user.role === 'admin';
@@ -31,6 +32,7 @@ export default function Reports({ user }) {
   }
 
   useEffect(loadReports, [filters]);
+  useLiveUpdate('attendance', loadReports); // a report saved elsewhere (live.js)
 
   function handleFilterChange(event) {
     setFilters({ ...filters, [event.target.name]: event.target.value });

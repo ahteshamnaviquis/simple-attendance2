@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2F78F0"/><stop offset="1" stop-color="#123F9C"/></linearGradient>
+  <clipPath id="r"><rect width="1024" height="1024" rx="230"/></clipPath></defs><g clip-path="url(#r)"><rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="900" cy="110" r="300" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="90"/><g transform="translate(512 512) scale(1.0) translate(-512 -530)">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 300 700 Q 512 860 724 700" fill="none" stroke="#FFFFFF" stroke-width="30"/>
+    <circle cx="292" cy="692" r="50" fill="#FFFFFF"/>
+    <circle cx="732" cy="692" r="50" fill="#FFFFFF"/>
+    <circle cx="512" cy="782" r="62" fill="#FFC233"/>
+    <path d="M 352 440 L 352 566 Q 352 650 512 650 Q 672 650 672 566 L 672 440 L 512 512 Z" fill="#BFD6FF" stroke="#BFD6FF" stroke-width="20"/>
+    <path d="M 512 222 L 858 372 L 512 522 L 166 372 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="36"/>
+    <path d="M 512 372 L 792 402 L 792 520" fill="none" stroke="#FFC233" stroke-width="26"/>
+    <path d="M 792 512 L 828 596 L 756 596 Z" fill="#FFC233" stroke="#FFC233" stroke-width="18"/>
+  </g></g></g></svg>

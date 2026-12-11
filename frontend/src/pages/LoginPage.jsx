@@ -87,7 +87,7 @@ export default function LoginPage({ onLogin }) {
           </ul>
         </div>
 
-        <p className="login-foot">School attendance prototype</p>
+        <p className="login-foot">EducationHub by ZA Technologz</p>
       </section>
 
       <main className="login-main">
@@ -154,6 +154,10 @@ export default function LoginPage({ onLogin }) {
               })}
             </div>
           )}
+
+          <p className="login-privacy">
+            <a href="./privacy.html">Privacy policy</a>
+          </p>
         </form>
       </main>
     </div>

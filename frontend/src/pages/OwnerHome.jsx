@@ -23,14 +23,6 @@ const MENU = [{ id: 'academies', label: 'Academies', icon: 'school' }];
 const EMPTY_ACADEMY = { name: '', prefix: '', prefixEdited: false, adminName: '', username: '', password: '' };
 const EMPTY_ACCOUNT = { name: '', username: '', password: '' };
 
-// The login page with this academy's look (logo, colors, name).
-function loginLink(academy) {
-  const url = new URL(window.location.href);
-  url.search = `?academy=${encodeURIComponent(academy.id)}`;
-  url.hash = '';
-  return url.toString();
-}
-
 export default function OwnerHome({ user, onLogout }) {
   const [academies, setAcademies] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -252,14 +244,13 @@ export default function OwnerHome({ user, onLogout }) {
   );
 }
 
-// One academy: its name, its login page link, and its super admins.
+// One academy: its name and its super admins.
 function AcademyDetails({ academy, onBack, onChanged }) {
   const [name, setName] = useState(academy.name);
   const [form, setForm] = useState(EMPTY_ACCOUNT);
   const [editingId, setEditingId] = useState(null); // null = adding a super admin
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const link = loginLink(academy);
 
   async function run(action, success) {
     setError('');
@@ -310,15 +301,6 @@ function AcademyDetails({ academy, onBack, onChanged }) {
     run(() => deleteAcademySuperAdmin(account.id), `Removed ${account.name}.`);
   }
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setMessage('Copied the login page link.');
-    } catch {
-      setError('Could not copy. Select the link and copy it instead.');
-    }
-  }
-
   return (
     <>
       <div className="actions">
@@ -349,12 +331,6 @@ function AcademyDetails({ academy, onBack, onChanged }) {
         <div className="actions">
           <button type="submit">Save name</button>
         </div>
-        <p className="note">
-          Login page with this academy&apos;s logo and colors: <code>{link}</code>{' '}
-          <button type="button" className="secondary small" onClick={copyLink}>
-            Copy link
-          </button>
-        </p>
       </form>
 
       {message && <p className="success">{message}</p>}

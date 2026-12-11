@@ -10,6 +10,7 @@ const { PORT, HOST, DB, FRONTEND_URLS, BASE_PATH, DEMO_LOGIN, DEMO_LOGIN_USERS, 
 const { initDatabase, readData, updateData, unscoped, withAcademy, readFile, DEFAULT_ACADEMY } = require('./store');
 const { fileName: photoFileName } = require('./photos');
 const { publicUser, loadCurrentUser, requireRole } = require('./helpers');
+const { checkPassword, hashPasswordSync, hashStoredPasswords, isHashed } = require('./passwords');
 const adminsRouter = require('./routes/admins');
 const settingsRouter = require('./routes/settings');
 const teachersRouter = require('./routes/teachers');
@@ -28,6 +29,7 @@ const feedbackRouter = require('./routes/feedback');
 const galleryRouter = require('./routes/gallery');
 const teacherDashboardRouter = require('./routes/teacherDashboard');
 const platformRouter = require('./routes/platform');
+const live = require('./live');
 
 const app = express();
 
@@ -68,6 +70,7 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 app.use(loadCurrentUser);
+app.use(live.liveUpdates); // tells the academy's open websites what changed (live.js)
 
 // Health check: confirms the API is running.
 app.get('/api/health', (req, res) => {
@@ -87,9 +90,13 @@ function academyDisabled(user, academies) {
   return !academy || Boolean(academy.disabled);
 }
 
-// Login: check username and password against the users table.
-// Returns the user (without password) on success. No tokens or sessions -
-// the frontend simply remembers who logged in. LOCAL DEMO ONLY.
+// Compared against when the username is unknown, so that takes as long as a
+// wrong password (no hint which of the two was wrong).
+const DUMMY_HASH = hashPasswordSync('not a real password');
+
+// Login: check username and password against the users table (passwords are
+// stored hashed, passwords.js). Returns the user (without password) on success.
+// No tokens or sessions - the frontend simply remembers who logged in.
 app.post('/api/login', async (req, res) => {
   const username = String(req.body?.username || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
@@ -98,9 +105,9 @@ app.post('/api/login', async (req, res) => {
   }
 
   const [users, academies] = await everyone();
-  const user = users.find(
-    (u) => u.username.toLowerCase() === username && u.password === password
-  );
+  const found = users.find((u) => u.username.toLowerCase() === username);
+  const ok = await checkPassword(password, found ? found.password : DUMMY_HASH);
+  const user = found && ok ? found : null;
   if (!user) {
     return res.status(401).json({ error: 'Wrong username or password' });
   }
@@ -117,6 +124,12 @@ app.post('/api/login', async (req, res) => {
             : 'This account has been disabled. Please contact the super admin.',
       });
   }
+  // A password still saved as typed (added by hand in phpMyAdmin): save it hashed.
+  if (!isHashed(user.password)) {
+    await unscoped(() =>
+      updateData('users', (list) => list.map((u) => (u.id === user.id ? { ...u, password } : u)))
+    ).catch((err) => console.error('Could not hash a password:', err.message));
+  }
   res.json(publicUser(user));
 });
 
@@ -126,6 +139,10 @@ app.post('/api/login', async (req, res) => {
 // The platform owner is never offered: they always type their password.
 const ROLE_ORDER = ['superadmin', 'admin', 'teacher', 'parent'];
 
+// The school of Google Play's reviewers (sql/review-admin.sql or
+// scripts/addReviewSchool.js): its accounts are never offered either.
+const isReviewSchool = (academy) => academy.id === 'review-school' || academy.name === 'Review School';
+
 // Teachers and parents are offered only when they have something to show: a
 // teacher with a class or a subject, a parent with a linked child.
 async function demoUsers() {
@@ -134,6 +151,7 @@ async function demoUsers() {
     everyone(),
     unscoped(() => Promise.all(['classes', 'classSubjects', 'parentStudents', 'students'].map((name) => readData(name)))),
   ]);
+  const reviewSchools = new Set(academies.filter(isReviewSchool).map((a) => a.id));
   const teachersWithClasses = new Set([...classes, ...classSubjects].map((c) => c.teacherId).filter(Boolean));
   const studentIds = new Set(students.map((s) => s.id));
   const parentsWithChildren = new Set(links.filter((l) => studentIds.has(l.studentId)).map((l) => l.parentId));
@@ -141,6 +159,7 @@ async function demoUsers() {
     u.role === 'teacher' ? teachersWithClasses.has(u.id) : u.role === 'parent' ? parentsWithChildren.has(u.id) : true;
   return users
     .filter((u) => u.role !== 'owner' && !u.disabled && !academyDisabled(u, academies))
+    .filter((u) => !reviewSchools.has(u.academyId))
     .filter(hasData)
     // (DEMO_LOGIN_USERS may leave out the academy prefix: "sara" finds "dat.sara".)
     .filter((u) => !DEMO_LOGIN_USERS.length || DEMO_LOGIN_USERS.some((name) => sameUsername(u.username, name)))
@@ -274,12 +293,16 @@ async function ensureOwner() {
 initDatabase(seedData)
   .then(ensureSuperAdmin)
   .then(ensureOwner)
-  .then(() => {
-    app.listen(PORT, HOST, () => {
+  .then(async () => {
+    // Any password still saved as typed (an older database) is hashed now.
+    const hashed = await hashStoredPasswords();
+    if (hashed) console.log(`Hashed ${hashed} password${hashed === 1 ? '' : 's'} that were saved as typed`);
+    const server = app.listen(PORT, HOST, () => {
       console.log(`API running at http://${HOST}:${PORT}`);
       console.log(`Allowed frontend: ${FRONTEND_URLS.join(', ')}`);
       console.log(`Database: ${DB.database} on ${DB.host}:${DB.port}`);
     });
+    live.attach(server); // WebSocket live updates at /api/live
   })
   .catch((err) => {
     console.error(`Could not prepare the MySQL database "${DB.database}" on ${DB.host}:${DB.port}:`, err.message);

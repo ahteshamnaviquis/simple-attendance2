@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2');
 const { rowsFor, LOAD_ORDER } = require('../store');
+const { hashPasswordSync, isHashed } = require('../passwords');
 
 const folder = path.resolve(process.argv[2] || path.join(__dirname, '..', 'data'));
 const output = path.resolve(process.argv[3] || path.join(__dirname, '..', 'sql', 'data.sql'));
@@ -27,7 +28,11 @@ function readJson(name) {
 }
 
 // One INSERT per row keeps the file readable and easy to compare.
+// Passwords go into the SQL hashed, never as typed.
 function insertsFor(name, items) {
+  if (name === 'users') {
+    items = items.map((u) => (u.password && !isHashed(u.password) ? { ...u, password: hashPasswordSync(u.password) } : u));
+  }
   const { table, columns, values } = rowsFor(name, items);
   return values.map((row) => mysql.format('INSERT INTO ?? (??) VALUES (?);', [table, columns, row]));
 }

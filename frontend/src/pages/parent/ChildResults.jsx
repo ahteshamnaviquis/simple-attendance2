@@ -6,17 +6,20 @@ import { getChildExamResult, getChildExams } from '../../api';
 import Icon from '../../components/Icon.jsx';
 import { MarkCell, PassFailBadge } from '../../components/StudentResult.jsx';
 import { formatLongDate, formatMediumDate, formatPercent } from '../../utils';
+import { useLiveTick } from '../../live';
 
 export default function ChildResults({ child, switcher }) {
   const [exams, setExams] = useState(null);
   const [examId, setExamId] = useState(null);
   const [error, setError] = useState('');
 
+  const published = useLiveTick(['results', 'exams']); // results just published (live.js)
+
   useEffect(() => {
     getChildExams(child.studentId)
       .then(setExams)
       .catch((err) => setError(err.message));
-  }, [child.studentId]);
+  }, [child.studentId, published]);
 
   if (examId) {
     return <ResultCard child={child} examId={examId} onBack={() => setExamId(null)} />;

@@ -10,6 +10,7 @@ import MarksEntry from './MarksEntry.jsx';
 import ExamResults from './ExamResults.jsx';
 import StatusBadge from './ExamStatusBadge.jsx';
 import { formatMediumDate } from '../utils';
+import { useLiveUpdate } from '../live';
 
 const EMPTY_FILTERS = { classId: '', name: '', subjectId: '', from: '', to: '', status: '' };
 
@@ -44,6 +45,7 @@ export default function Exams() {
   function reload() {
     setRefreshKey((k) => k + 1);
   }
+  useLiveUpdate('exams', reload); // marks submitted by a teacher (live.js)
 
   function handleFilterChange(event) {
     setFilters({ ...filters, [event.target.name]: event.target.value });

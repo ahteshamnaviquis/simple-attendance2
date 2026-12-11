@@ -14,6 +14,13 @@
       "port": 5173
     },
     {
+      "name": "frontend-19006",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "frontend", "run", "dev", "--", "--port", "19006", "--strictPort"],
+      "port": 19006,
+      "autoPort": false
+    },
+    {
       "name": "mobile-web",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "mobile", "run", "web", "--", "--port", "19006"],

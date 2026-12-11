@@ -7,6 +7,7 @@ import { getMyExamSubjects } from '../api';
 import MarksEntry from './MarksEntry.jsx';
 import StatusBadge, { EntryStatusBadge } from './ExamStatusBadge.jsx';
 import { formatMediumDate } from '../utils';
+import { useLiveUpdate } from '../live';
 
 export default function TeacherExams() {
   const [rows, setRows] = useState(null); // null = still loading
@@ -21,6 +22,7 @@ export default function TeacherExams() {
   }
 
   useEffect(load, []);
+  useLiveUpdate('exams', load); // reopened or changed by the super admin (live.js)
 
   if (open) {
     return (

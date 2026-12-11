@@ -17,10 +17,14 @@
     "test": "node --test",
     "json-to-sql": "node scripts/jsonToSql.js",
     "setup-db": "node scripts/setupDatabase.js",
-    "import-data": "node scripts/importJsonFolder.js scripts/data"
+    "add-review-admin": "node scripts/addReviewAdmin.js",
+    "import-data": "node scripts/importJsonFolder.js scripts/data",
+    "hash-passwords": "node scripts/hashPasswords.js",
+    "local:hash-passwords": "node --env-file=local-db.env scripts/hashPasswords.js"
   },
   "dependencies": {
     "express": "^5.1.0",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.24.6",
+    "ws": "^8.23.2"
   }
 }

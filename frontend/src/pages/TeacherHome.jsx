@@ -3,7 +3,7 @@
 // Teachers only ever see their own assigned classes (the backend filters them).
 
 import { useEffect, useState } from 'react';
-import { getClasses, getUnreadMessageCount } from '../api';
+import { getClasses, getNewFeedbackReplyCount, getUnreadMessageCount } from '../api';
 import Layout from '../components/Layout.jsx';
 import TeacherDashboard from '../components/TeacherDashboard.jsx';
 import AttendanceForm from '../components/AttendanceForm.jsx';
@@ -13,6 +13,7 @@ import TeacherExams from '../components/TeacherExams.jsx';
 import Messages from '../components/Messages.jsx';
 import Diary from '../components/Diary.jsx';
 import Gallery from '../components/Gallery.jsx';
+import Feedback from '../components/Feedback.jsx';
 import useUnreadCount from '../useUnreadCount';
 
 const MENU = [
@@ -23,6 +24,7 @@ const MENU = [
   { id: 'students', label: 'My students', icon: 'students' },
   { id: 'messages', label: 'Messages', icon: 'messages' },
   { id: 'diary', label: 'Diary', icon: 'diary' },
+  { id: 'feedback', label: 'Complaints & suggestions', icon: 'feedback', badgeLabel: 'new replies' },
   { id: 'gallery', label: 'Gallery', icon: 'gallery' },
 ];
 
@@ -30,8 +32,9 @@ export default function TeacherHome({ user, onLogout }) {
   const [page, setPage] = useState('dashboard');
   const [classes, setClasses] = useState(null); // null = still loading
   const [error, setError] = useState('');
-  const [unread, refreshUnread] = useUnreadCount(getUnreadMessageCount);
-  const badges = { messages: unread };
+  const [unread, refreshUnread] = useUnreadCount(getUnreadMessageCount, 'messages');
+  const [newReplies, refreshReplies] = useUnreadCount(getNewFeedbackReplyCount, 'feedback');
+  const badges = { messages: unread, feedback: newReplies };
   const items = MENU.map((item) => ({ ...item, badge: badges[item.id] }));
 
   useEffect(() => {
@@ -76,6 +79,7 @@ export default function TeacherHome({ user, onLogout }) {
       {page === 'students' && <StudentsManager />}
       {page === 'messages' && <Messages onRead={refreshUnread} />}
       {page === 'diary' && <Diary user={user} />}
+      {page === 'feedback' && <Feedback user={user} onChange={refreshReplies} />}
       {page === 'gallery' && <Gallery user={user} />}
     </Layout>
   );

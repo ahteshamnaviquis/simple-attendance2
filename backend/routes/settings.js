@@ -28,8 +28,8 @@ async function settingsView() {
 }
 
 // GET /api/settings
-// Before login, the academy is the one in ?academy= or the X-Academy-Id header
-// (the academy last logged in to), otherwise the first one (server.js).
+// Before login, the academy is the one in ?academy= or the X-Academy-Id header,
+// otherwise the first one (helpers.js). The website only asks after login.
 router.get('/', async (req, res) => {
   res.json(await settingsView());
 });

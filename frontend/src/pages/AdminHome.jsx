@@ -35,9 +35,9 @@ const MENU = [
 
 export default function AdminHome({ user, onLogout }) {
   const { adminPermissions } = useSettings();
-  const [unread, refreshUnread] = useUnreadCount(getUnreadMessageCount);
-  const [pendingLeaves, refreshLeaves] = useUnreadCount(getPendingLeaveCount);
-  const [openFeedback, refreshFeedback] = useUnreadCount(getOpenFeedbackCount);
+  const [unread, refreshUnread] = useUnreadCount(getUnreadMessageCount, 'messages');
+  const [pendingLeaves, refreshLeaves] = useUnreadCount(getPendingLeaveCount, 'leaves');
+  const [openFeedback, refreshFeedback] = useUnreadCount(getOpenFeedbackCount, 'feedback');
   const badges = { messages: unread, leaves: pendingLeaves, feedback: openFeedback };
   const items = MENU.filter((item) => !item.area || adminPermissions[item.area]).map((item) => ({
     ...item,

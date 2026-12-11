@@ -7,7 +7,9 @@
 //   owner         -> OwnerHome (the platform owner: academies and their super admins)
 //
 // It also loads the settings (theme and admin permissions) and shares them.
-// Each academy has its own, so they are loaded again when someone logs in or out.
+// Each academy has its own, so they are loaded again when someone logs in. The
+// login page and the platform owner, who belong to no academy, always have
+// EducationHub's own look (PLATFORM_SETTINGS).
 //
 // NOTE: this only controls which screens are visible. It is NOT real security.
 
@@ -18,28 +20,45 @@ import SuperAdminHome from './pages/SuperAdminHome.jsx';
 import TeacherHome from './pages/TeacherHome.jsx';
 import ParentHome from './pages/ParentHome.jsx';
 import OwnerHome from './pages/OwnerHome.jsx';
-import { getSavedUser, saveUser, clearUser, saveAcademy } from './session';
+import { getSavedUser, saveUser, clearUser } from './session';
 import { getSettings } from './api';
-import { applyTheme, DEFAULT_SETTINGS, SettingsContext } from './theme';
+import { applyTheme, DEFAULT_SETTINGS, PLATFORM_SETTINGS, SettingsContext } from './theme';
+import { startLive, stopLive } from './live';
+import LiveAlerts from './components/LiveAlerts.jsx';
 
 export default function App() {
   const [user, setUser] = useState(getSavedUser);
   const [settings, setSettings] = useState(null); // null = still loading
 
   useEffect(() => {
+    if (!user || user.role === 'owner') {
+      handleSettingsChange(PLATFORM_SETTINGS);
+      return;
+    }
+    let current = true; // false once someone else logs in, or this user logs out
     getSettings()
-      .catch(() => DEFAULT_SETTINGS) // backend unreachable: the login page shows the error
-      .then(handleSettingsChange);
+      .catch(() => DEFAULT_SETTINGS) // backend unreachable: the screens show the error
+      .then((loaded) => {
+        if (current) handleSettingsChange(loaded);
+      });
+    return () => {
+      current = false;
+    };
   }, [user?.id]);
 
+  // Live updates from the academy while someone is logged in (live.js).
+  useEffect(() => {
+    if (user && user.role !== 'owner') startLive(user.id);
+    else stopLive();
+  }, [user?.id, user?.role]);
+
   function handleSettingsChange(newSettings) {
-    applyTheme(newSettings.theme);
+    applyTheme(newSettings.theme, newSettings.academyId);
     setSettings(newSettings);
   }
 
   function handleLogin(loggedInUser) {
     saveUser(loggedInUser);
-    saveAcademy(loggedInUser.academyId); // the login page shows this academy's look next time
     setSettings(null); // wait for this academy's settings (loaded again for the new user)
     setUser(loggedInUser);
   }
@@ -70,5 +89,10 @@ export default function App() {
     screen = <p className="error">Unknown role: {user.role}</p>;
   }
 
-  return <SettingsContext.Provider value={settings}>{screen}</SettingsContext.Provider>;
+  return (
+    <SettingsContext.Provider value={settings}>
+      {screen}
+      {user && user.role !== 'owner' && <LiveAlerts key={user.id} />}
+    </SettingsContext.Provider>
+  );
 }

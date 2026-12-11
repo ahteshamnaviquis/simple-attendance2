@@ -5,14 +5,18 @@
 //   Admins and the super admin: read them all, reply, and mark them resolved
 //   or open again. Open ones come first.
 //
-// childList: the parent's children. onChange: called after a reply, so the
-// menu's open count can update. showStats: the office's summary on top
+// A parent's or teacher's new replies are tagged "New reply" and counted on the
+// menu until they open this page; then they count as seen.
+//
+// childList: the parent's children. onChange: called after a reply (or when
+// new replies were seen), so the menu's count can update. showStats: the office's summary on top
 // (how many complaints and suggestions, how many are still unanswered, and
 // how many each admin resolved).
 
 import { useEffect, useState } from 'react';
-import { deleteFeedback, getFeedback, replyToFeedback, sendFeedback } from '../api';
+import { deleteFeedback, getFeedback, markFeedbackSeen, replyToFeedback, sendFeedback } from '../api';
 import { childLabel, formatDateTime } from '../utils';
+import { useLiveUpdate } from '../live';
 
 const KIND_LABEL = { complaint: 'Complaint', suggestion: 'Suggestion' };
 const ROLE_LABEL = { parent: 'Parent', teacher: 'Teacher' };
@@ -24,15 +28,28 @@ export default function Feedback({ user, childList = [], onChange, showStats = f
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [all, setAll] = useState(null); // every item, for the summary
+  // Ids of replies that were new when this page was opened: still tagged "New
+  // reply" while it stays open, though they now count as seen.
+  const [fresh, setFresh] = useState(() => new Set());
 
   function load() {
     getFeedback(filters)
-      .then(setItems)
+      .then((list) => {
+        setItems(list);
+        const unseen = list.filter((f) => f.newReply).map((f) => f.id);
+        if (unseen.length) {
+          setFresh((ids) => new Set([...ids, ...unseen]));
+          markFeedbackSeen()
+            .then(() => onChange?.())
+            .catch(() => {}); // only the menu count; tried again next time
+        }
+      })
       .catch((err) => setError(err.message));
     if (showStats) getFeedback({}).then(setAll).catch((err) => setError(err.message));
   }
 
   useEffect(load, [filters.kind, filters.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLiveUpdate('feedback', load); // written or answered elsewhere (live.js)
 
   function changed(text) {
     setMessage(text);
@@ -90,7 +107,7 @@ export default function Feedback({ user, childList = [], onChange, showStats = f
 
       <div className="leave-list">
         {items?.map((item) => (
-          <FeedbackItem key={item.id} item={item} isOffice={isOffice} onChanged={changed} onError={setError} />
+          <FeedbackItem key={item.id} item={item} isNew={fresh.has(item.id)} isOffice={isOffice} onChanged={changed} onError={setError} />
         ))}
       </div>
     </>
@@ -241,7 +258,7 @@ function FeedbackForm({ user, childList, onSent, onError }) {
   );
 }
 
-function FeedbackItem({ item, isOffice, onChanged, onError }) {
+function FeedbackItem({ item, isNew, isOffice, onChanged, onError }) {
   const [reply, setReply] = useState(item.reply);
   const [saving, setSaving] = useState(false);
 
@@ -279,8 +296,11 @@ function FeedbackItem({ item, isOffice, onChanged, onError }) {
             {formatDateTime(item.createdAt)}
           </p>
         </div>
-        <span className={item.status === 'open' ? 'badge warning' : 'badge good'}>
-          {item.status === 'open' ? 'Open' : 'Resolved'}
+        <span className="feedback-badges">
+          {isNew && <span className="badge info">New reply</span>}
+          <span className={item.status === 'open' ? 'badge warning' : 'badge good'}>
+            {item.status === 'open' ? 'Open' : 'Resolved'}
+          </span>
         </span>
       </div>
       <p className="diary-body">{item.body}</p>

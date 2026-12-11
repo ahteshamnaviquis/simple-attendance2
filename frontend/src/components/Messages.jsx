@@ -14,6 +14,7 @@ import { getSavedUser } from '../session';
 import Icon from './Icon.jsx';
 import { Avatar, ChatHeader, ChatShell, ContactItem, Conversation } from './Chat.jsx';
 import { childLabel } from '../utils';
+import { useLiveUpdate } from '../live';
 
 const NEW = 'new';
 
@@ -57,13 +58,18 @@ export default function Messages({ initialParentId, onRead }) {
       .then(setRecipients)
       .catch((err) => setError(err.message));
     // The open conversation refreshes itself, so new messages are read straight away.
-    const timer = setInterval(() => {
-      const open = selectedRef.current;
-      if (open && open !== NEW) loadThread(open).catch(() => {});
-      else loadThreads();
-    }, REFRESH_MS);
+    const timer = setInterval(refreshOpen, REFRESH_MS);
     return () => clearInterval(timer);
   }, []);
+
+  // A new message (live.js): at once, not at the next check.
+  useLiveUpdate('messages', refreshOpen);
+
+  function refreshOpen() {
+    const open = selectedRef.current;
+    if (open && open !== NEW) loadThread(open).catch(() => {});
+    else loadThreads();
+  }
 
   useEffect(() => {
     setThread(null);

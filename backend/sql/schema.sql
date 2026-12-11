@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS users (
   KEY idx_users_academy (academy_id),
   name     VARCHAR(100) NOT NULL,
   username VARCHAR(60)  NOT NULL UNIQUE,
-  password VARCHAR(255) NOT NULL, -- plain text: LOCAL DEMO ONLY
+  password VARCHAR(255) NOT NULL, -- hashed: scrypt$<salt>$<hash> (backend/passwords.js)
   role     ENUM('owner', 'superadmin', 'admin', 'teacher', 'parent') NOT NULL,
   disabled BOOLEAN NULL,          -- teachers and parents; NULL = never disabled
   photo    JSON    NULL           -- profile photo { key, type } (photos.js); NULL = none
@@ -288,6 +288,7 @@ CREATE TABLE IF NOT EXISTS feedback (
   reply        TEXT         NOT NULL,
   replied_by   VARCHAR(100) NULL,
   replied_at   DATETIME(3)  NULL,
+  reply_seen_at DATETIME(3) NULL,               -- when the writer last saw the reply (UTC)
   created_at   DATETIME(3)  NOT NULL,           -- UTC
   KEY idx_feedback_from (from_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
